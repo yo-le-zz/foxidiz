@@ -31,11 +31,22 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Create virtual environment
+        run: python -m venv .venv
+
       - name: Install dependencies
         run: python -m pip install maturin pytest
 
       - name: Build Foxidiz
-        run: maturin develop --release
+        run: python -m maturin develop --release
+        env:
+          VIRTUAL_ENV: ${{ github.workspace }}/.venv
+          PATH: ${{ github.workspace }}/.venv/bin:${{ env.PATH }}
+        if: runner.os != 'Windows'
+
+      - name: Build Foxidiz (Windows)
+        if: runner.os == 'Windows'
+        run: .venv\Scripts\maturin.exe develop --release
 
       - name: Run tests
-        run: pytest -v
+        run: python -m pytest -v
